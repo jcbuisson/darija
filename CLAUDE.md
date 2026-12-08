@@ -4,23 +4,23 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-A Node.js ESM project that uses OpenAI's text-to-speech API to generate audio from text. The project name "speak-darija" suggests the goal is to produce speech in Darija (Moroccan Arabic dialect).
+A Node.js ESM project that translates French into Moroccan Darija and uses the OpenAI Realtime API to generate spoken audio.
 
 ## Setup
 
-Copy `.env` and set `CHATGPT_KEY` to a valid OpenAI API key.
+Install dependencies in `backend` and `scripts`, and set `OPENAI_API_KEY` in the `.env` file of the directory you run from.
 
 ## Running
 
 ```bash
+cd scripts
 node test.js
 ```
 
-This plays audio directly via the OpenAI helper. Requires a speaker/audio output available.
+This plays the generated WAV file with `afplay` on macOS.
 
 ## Key Details
 
-- **Runtime**: Node.js ESM (`"type": "module"` in package.json), requires Node ≥ 14
-- **API**: OpenAI `audio.speech.create` using model `gpt-4o-mini-tts`
-- **Audio playback**: Uses `openai/helpers/audio` → `playAudio(response)` which streams to the system audio output
+- **Runtime** — Node.js 22 or later with native WebSocket support
+- **Speech synthesis** — Both the backend and CLI use `gpt-realtime-2.1-mini` over a Realtime WebSocket and wrap its PCM output as WAV.
 - **Env var**: `OPENAI_API_KEY` in `.env`, loaded by dotenv and picked up automatically by the `openai` SDK

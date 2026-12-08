@@ -3,6 +3,7 @@ import OpenAI from 'openai';
 import fs from 'fs';
 import { exec } from 'child_process';
 import readline from 'readline';
+import { synthesizeDarija } from '../backend/synthesize-darija.js';
 
 const openai = new OpenAI();
 
@@ -22,17 +23,8 @@ const translation = await openai.chat.completions.create({
 const darija = translation.choices[0].message.content;
 console.log('Darija:', darija);
 
-const instructions = "Speak in Moroccan Darija. Natural, authentic Casablanca pronunciation.";
-
-const response = await openai.audio.speech.create({
-  model: 'gpt-4o-mini-tts',
-  voice: 'alloy',
-  input: darija,
-  instructions,
-});
-
-const buffer = Buffer.from(await response.arrayBuffer());
-const tmpFile = '/tmp/speak-darija.mp3';
+const buffer = await synthesizeDarija(openai, darija);
+const tmpFile = '/tmp/speak-darija.wav';
 await fs.promises.writeFile(tmpFile, buffer);
 await new Promise((resolve, reject) => {
   exec(`afplay ${tmpFile}`, (err) => err ? reject(err) : resolve());

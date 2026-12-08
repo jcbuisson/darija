@@ -1,6 +1,7 @@
 import 'dotenv/config'
 import express from 'express';
 import OpenAI from 'openai';
+import { synthesizeDarija } from './synthesize-darija.js';
 
 
 const app = express();
@@ -8,7 +9,7 @@ app.use(express.json());
 
 const openai = new OpenAI();
 
-app.post('/speak', async (req, res) => {
+async function speak(req, res) {
    const { text } = req.body;
 
    const translation = await openai.chat.completions.create({
@@ -28,18 +29,16 @@ app.post('/speak', async (req, res) => {
    });
    const { french: darijaFrench, arabic: darijaArabic } = JSON.parse(translation.choices[0].message.content);
 
-   const audio = await openai.audio.speech.create({
-      model: 'gpt-4o-mini-tts',
-      // model: 'gpt-5.5-mini-tts',
-      voice: 'alloy',
-      input: darijaArabic,
-      instructions: 'Speak in Moroccan Darija. Natural, authentic Casablanca pronunciation.',
-   });
+   const audio = await synthesizeDarija(openai, darijaArabic);
 
-   res.setHeader('Content-Type', 'audio/mpeg');
+   res.setHeader('Content-Type', 'audio/wav');
    res.setHeader('X-Darija-French', encodeURIComponent(darijaFrench));
    res.setHeader('X-Darija-Arabic', encodeURIComponent(darijaArabic));
-   res.send(Buffer.from(await audio.arrayBuffer()));
+   res.send(audio);
+}
+
+app.post('/speak', (req, res, next) => {
+   speak(req, res).catch(next);
 });
 
 const PORT = process.env.PORT || 3000
